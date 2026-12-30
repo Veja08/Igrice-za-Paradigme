@@ -11,39 +11,39 @@
 
 % 1. DEFINICIJA POBEDE / PORAZA (deklarativno)
 gubitno(Stanje) :- %
-    \+ (potez(Stanje, Sledece), gubitno(Sledece)). %Ako (potez(Stanje, Sledece) daje tacno ne postoji slecei potez i igra se zavrsava
+    \+ (potez(Stanje, Sledece), gubitno(Sledece)). %Zagrada: ako postoji legalan potez iz stanje u sledece i ako sledece vodi protivnika u gubitak, onda je stanje nije gubitno
 
 % 2. GENERATOR POTEZA (pattern matching nad listom)
 % Zelene ('g') idu udesno:
 potez(Stanje, Sledece) :- %Prvo pravilo za zelenu zabu
-    append(Levi, [g, '.' | Desni], Stanje),
-    append(Levi, ['.', g | Desni], Sledece).
+    append(Levi, [g, '.' | Desni], Stanje), %Deli trenutno stanje na levi deo, [g, .] i desni, posto su Levi i Desni nepoznate onda deli, ako ne moze radi backtracking dok ne nadje kad moze.
+    append(Levi, ['.', g | Desni], Sledece). %Ako moze da se podeli spaja u Sledece, radi spajanje jer su vec Levi i Desni poznati a Sledece ne.
 potez(Stanje, Sledece) :- %Drugo pravilo za zelenu zabu
-    append(Levi, [g, c, '.' | Desni], Stanje),
-    append(Levi, ['.', c, g | Desni], Sledece).
+    append(Levi, [g, c, '.' | Desni], Stanje), %Deli trenutno stanje na levi deo, [g, .] i desni, posto su Levi i Desni nepoznate onda deli
+    append(Levi, ['.', c, g | Desni], Sledece). %Ako moze da se podeli spaja u Sledece, radi spajanje jer su vec Levi i Desni poznati a Sledece ne.
 
 % Crvene ('c') idu ulevo:
 potez(Stanje, Sledece) :- %Prvo pravilo za crvenu zabu
-    append(Levi, ['.', c | Desni], Stanje),
-    append(Levi, [c, '.' | Desni], Sledece).
+    append(Levi, ['.', c | Desni], Stanje), %Deli trenutno stanje na levi deo, [g, .] i desni, posto su Levi i Desni nepoznate onda deli
+    append(Levi, [c, '.' | Desni], Sledece). %Ako moze da se podeli spaja u Sledece, radi spajanje jer su vec Levi i Desni poznati a Sledece ne.
 potez(Stanje, Sledece) :- %Drugo pravilo za crvenu zabu
-    append(Levi, ['.', g, c | Desni], Stanje),
-    append(Levi, [c, g, '.' | Desni], Sledece).
+    append(Levi, ['.', g, c | Desni], Stanje), %Deli trenutno stanje na levi deo, [g, .] i desni, posto su Levi i Desni nepoznate onda deli
+    append(Levi, [c, g, '.' | Desni], Sledece). %Ako moze da se podeli spaja u Sledece, radi spajanje jer su vec Levi i Desni poznati a Sledece ne.
 
 % 3. IZBOR POTEZA ZA RACUNAR
 % Prvo trazi potez koji protivnika ostavlja u gubitnom stanju;
 % ako takvog nema, vraca prvi legalan potez.
 ai_potez(Stanje, Sledece) :-
     potez(Stanje, Sledece),
-    gubitno(Sledece), !. %Ako nadje takav potez staje (!)
-ai_potez(Stanje, Sledece) :-
-    potez(Stanje, Sledece), !. %Ako nijedan potez ne vodi u gubitno stanje, uzima prvi potez i staje (!)
+    gubitno(Sledece), !. %Ako nadje gubitni potez staje (!)
+ai_potez(Stanje, Sledece) :- %Ako nijedan potez ne vodi u gubitno stanje, uzima prvi potez i staje (!)
+    potez(Stanje, Sledece), !. 
 
 
 
 % 4. PETLJA IGRE
 pocni :-
-    Start = [g, ., ., c], %Tabla igre
+    Start = [g, g, g, '.', '.', c, c, c], %Tabla igre Primer lakse table covek pobedjuje [g, '.', '.', c], racunar pobedjuje[g, g, '.', '.', c, c]
     igraj(Start, covek).
 
 igraj(Stanje, Ko) :-
